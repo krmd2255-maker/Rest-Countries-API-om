@@ -167,3 +167,25 @@ img {
 }
 
 /* 6  Search and Region Filter */
+
+.search-filter-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 48px;
+}
+
+.search-container {
+    width: 100%;
+    max-width: 480px;
+    height: 56px;
+    padding: 0 32px;
+    border-radius: 5px;
+    background-color: var(--elements-background);
+    box-shadow: var(--shadow);
+
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
