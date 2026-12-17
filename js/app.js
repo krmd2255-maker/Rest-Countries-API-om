@@ -36,3 +36,90 @@ function getCapital(country) {
         .join(", ") || "Not available";
 }
 
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+// Create Country Card
+function createCountryCard(country) {
+    const article = document.createElement("article");
+    article.className = "country-card";
+
+    const link = document.createElement("a");
+    link.className = "country-card-link";
+
+    const countryCode = country.codes?.alpha_2;
+
+    if (countryCode) {
+        link.href = `./country.html?code=${encodeURIComponent(countryCode)}`;
+    } else {
+        link.href = "./country.html";
+    }
+
+    const flagUrl = country.flag?.url_svg || country.flag?.url_png;
+
+    if (flagUrl) {
+        const flagImage = document.createElement("img");
+
+        flagImage.src = flagUrl;
+        flagImage.alt = `${country.names?.common || "Country"} flag`;
+        flagImage.loading = "lazy";
+
+        link.appendChild(flagImage);
+
+    } else {
+        const flagEmoji = document.createElement("div");
+
+        flagEmoji.className = "country-flag-emoji";
+        flagEmoji.textContent = country.flag?.emoji || "🏳";
+        flagEmoji.setAttribute("aria-hidden", "true");
+
+        link.appendChild(flagEmoji);
+    }
+
+    const content = document.createElement("div");
+    content.className = "country-card-content";
+
+    const heading = document.createElement("h2");
+    heading.textContent = country.names?.common || "Unknown country";
+
+    const populationParagraph = document.createElement("p");
+
+    const populationLabel = document.createElement("strong");
+    populationLabel.textContent = "Population: ";
+
+    populationParagraph.appendChild(populationLabel);
+    populationParagraph.append(
+        document.createTextNode(formatPopulation(country.population))
+    );
+
+    const regionParagraph = document.createElement("p");
+
+    const regionLabel = document.createElement("strong");
+    regionLabel.textContent = "Region: ";
+
+    regionParagraph.appendChild(regionLabel);
+    regionParagraph.append(
+        document.createTextNode(country.region || "Not available")
+    );
+
+    const capitalParagraph = document.createElement("p");
+
+    const capitalLabel = document.createElement("strong");
+    capitalLabel.textContent = "Capital: ";
+
+    capitalParagraph.appendChild(capitalLabel);
+    capitalParagraph.append(
+        document.createTextNode(getCapital(country))
+    );
+
+    content.appendChild(heading);
+    content.appendChild(populationParagraph);
+    content.appendChild(regionParagraph);
+    content.appendChild(capitalParagraph);
+
+    link.appendChild(content);
+    article.appendChild(link);
+
+    return article;
+}
+
+
+
