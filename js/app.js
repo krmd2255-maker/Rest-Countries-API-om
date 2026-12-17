@@ -145,6 +145,63 @@ function displayCountries(countries) {
 }
 
 
+// -----
+//  Search and Filter Countries
+//----- 
+//  This function filters the list of countries based on the search input and selected region.
+
+
+function filterCountries() {
+
+    // Get the text entered by the user.
+    const searchTerm = searchInput.value.trim().toLowerCase();
+
+    // Get the selected region.
+    const selectedRegion = regionFilter.value;
+
+    // Filter the complete country list.
+    const filteredCountries = allCountries.filter(country => {
+
+        // Get the country name.
+        const countryName = country.names?.common || "";
+
+        // Check whether the country name matches the search.
+        const matchesSearch = countryName
+            .toLowerCase()
+            .includes(searchTerm);
+
+        // Check whether the country belongs to the selected region.
+        const matchesRegion =
+            selectedRegion === "all" ||
+            country.region === selectedRegion;
+
+        // Both conditions must be true.
+        return matchesSearch && matchesRegion;
+    });
+
+    // Display only the matching countries.
+    displayCountries(filteredCountries);
+
+    console.log(
+        `Displayed ${filteredCountries.length} of ${allCountries.length} countries.`
+    );
+}
+
+
+
+// --------
+// Set up Search and Filter
+
+// -------
+
+// Search as the user types.
+searchInput.addEventListener("input", filterCountries);
+
+// Filter when the user selects a region.
+regionFilter.addEventListener("change", filterCountries);
+
+
+
 // Initialize The Application 
 
 async function initializeApp() {
