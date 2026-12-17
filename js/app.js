@@ -35,3 +35,4 @@ function getCapital(country) {
         .filter(Boolean)
         .join(", ") || "Not available";
 }
+
