@@ -47,6 +47,122 @@
 
     </header>
 
-    
+    <!-- Main Content -->
+    <main class="main-container">
+
+        <!-- Search and Filter Controls -->
+        <section
+            class="search-filter-section"
+            aria-label="Search and filter countries"
+        >
+
+            <!-- Country Search -->
+            <div class="search-container">
+
+                <label for="country-search" class="visually-hidden">
+                    Search for a country
+                </label>
+
+                <span class="search-icon" aria-hidden="true">⌕</span>
+
+                <input
+                    type="search"
+                    id="country-search"
+                    name="country-search"
+                    placeholder="Search for a country..."
+                    autocomplete="off"
+                >
+
+    </div>
+
+    <!-- Region by Filter -->
+            <div class="filter-container">
+
+                <label for="region-filter" class="visually-hidden">
+                    Filter countries by region
+                </label>
+
+                <select id="region-filter" name="region-filter">
+
+                    <option value="">Filter by Region</option>
+
+                    <option value="Africa">Africa</option>
+
+                    <option value="Americas">Americas</option>
+
+                    <option value="Asia">Asia</option>
+
+                    <option value="Europe">Europe</option>
+
+                    <option value="Oceania">Oceania</option>
+
+                </select>
+
+            </div>
+
+        </section>
+
+
+<!-- Country Results -->
+        <section
+            class="countries-section"
+            aria-label="Countries"
+        >
+
+            <!-- Loading Message -->
+            <p
+                id="loading-message"
+                class="status-message"
+                role="status"
+            >
+                Loading countries...
+            </p>
+
+
+            <!-- Error Message -->
+            <p
+                id="error-message"
+                class="status-message error-message"
+                role="alert"
+                hidden
+            >
+            </p>
+
+
+            <!-- No Results Message -->
+            <p
+                id="no-results-message"
+                class="status-message"
+                role="status"
+                hidden
+            >
+                No countries found. Try another search.
+            </p>
+
+
+            <!-- Country Cards Will Be Inserted Here -->
+            <div
+                id="countries-container"
+                class="countries-grid"
+                aria-live="polite"
+            >
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer class="site-footer">
+
+        <p>
+            REST Countries Explorer
+        </p>
+
+    </footer>
+
 </body>
+
 </html>
+
