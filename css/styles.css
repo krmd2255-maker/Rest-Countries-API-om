@@ -109,3 +109,61 @@ img {
     z-index: 10;
   
  }
+
+
+ .header-container {
+    max-width: var(--page-width);
+    height: 100%;
+    margin: 0 auto;
+    padding: 0 24px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.site-logo {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+.site-logo:hover {
+    opacity: 0.8;
+}
+
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 10px 0;
+    border: none;
+    background: transparent;
+
+    color: var(--text-color);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.theme-toggle span:first-child {
+    font-size: 20px;
+}
+
+.theme-toggle:hover {
+    opacity: 0.7;
+}
+
+
+/* 5  Main Page Container */
+
+.main-container,
+.country-main-container {
+    width: 100%;
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+}
+
+/* 6  Search and Region Filter */
