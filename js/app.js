@@ -145,6 +145,36 @@ function displayCountries(countries) {
 }
 
 
+// Initialize The Application 
+
+async function initializeApp() {
+    try {
+        loadingMessage.hidden = false;
+        errorMessage.hidden = true;
+        noResultsMessage.hidden = true;
+
+        const countries = await getCountries();
+
+        console.log(`Successfully loaded ${countries.length} countries.`);
+
+        displayCountries(countries);
+
+    } catch (error) {
+        console.error("Application error:", error);
+
+        errorMessage.textContent =
+            "Unable to load country information. Please try again later.";
+
+        errorMessage.hidden = false;
+
+    } finally {
+        loadingMessage.hidden = true;
+    }
+}
+
+// Start The Application
+
+initializeApp();
 
 
 
