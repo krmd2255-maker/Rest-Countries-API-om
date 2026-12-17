@@ -1,4 +1,7 @@
 
+
+/* 1  CCS and Global Settings */
+
 * {
     margin: 0;
     padding: 0;
@@ -47,3 +50,62 @@ img {
     display: none !important;
 }
 
+
+/* 2  Theme Variables  */
+
+:root {
+    color-scheme: light;
+
+    --page-background: #fafafa;
+    --elements-background: #ffffff; 
+    --text-color: #111517;
+    --secondary-text: #555555;
+    --shadow: 0 2px 9px rgba(0, 0, 0, 0.08);
+
+    --header-height: 80px;
+    --page-width: 1280px;
+}
+
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --page-background: #202c37;
+    --elements-background: #2b3945; 
+    --text-color: #ffffff;
+    --secondary-text: #e0e0e0;
+    --shadow: 0 2px 9px rgba(0, 0, 0, 0.12);
+}
+
+
+ /* 3  Accessibility  */
+
+ .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+ }
+
+ :focus-visible {
+    outline: 3px solid #4d90fe;
+    outline-offset: 3px;
+ }
+
+
+ /* 4  Header  */
+
+ .site-header {
+    width: 100%;
+    height: var(--header-height);
+    background-color: var(--elements-background);
+    box-shadow: var(--shadow);
+    position: relative;
+    z-index: 10;
+  
+ }
