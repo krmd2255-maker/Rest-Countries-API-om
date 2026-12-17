@@ -259,9 +259,416 @@ img {
 
 /* 8  Country Card */
 
+
 .country-card {
-    background-color: var(--elements-background);
-    box-shadow: var(--shadow);
-    border-radius: 5px;
+    min-width: 0;
     overflow: hidden;
+
+    background-color: var(--element-background);
+    color: var(--text-color);
+
+    border-radius: 6px;
+    box-shadow: var(--shadow);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.country-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.country-card-link {
+    display: block;
+    height: 100%;
+}
+
+.country-card img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+}
+
+.country-card-content {
+    padding: 20px 24px 28px;
+}
+
+.country-card h2 {
+    margin-bottom: 12px;
+
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.country-card p {
+    margin-bottom: 4px;
+    font-size: 14px;
+}
+
+.country-card strong {
+    font-weight: 600;
+}
+
+
+/* 9 Loading, Error, and Empty Messages */
+
+
+.status-message {
+    margin: 24px 0;
+    color: var(--text-color);
+    font-size: 16px;
+}
+
+.error-message {
+    color: #d93025;
+}
+
+:root[data-theme="dark"] .error-message {
+    color: #ff8a80;
+}
+
+/* 10  Country Details Page */
+
+
+
+.country-main-container {
+    padding-top: 76px;
+}
+
+
+/* Back button */
+
+.back-navigation {
+    margin-bottom: 76px;
+}
+
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    min-width: 136px;
+    padding: 10px 24px;
+
+    background-color: var(--element-background);
+    color: var(--text-color);
+
+    border-radius: 5px;
+    box-shadow: var(--shadow);
+
+    font-size: 14px;
+}
+
+.back-button span:first-child {
+    font-size: 20px;
+}
+
+.back-button:hover {
+    opacity: 0.75;
+}
+
+
+/* Main country details layout */
+
+.country-details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 100px;
+}
+
+.country-flag-container {
+    width: 100%;
+}
+
+.country-flag {
+    width: 100%;
+    height: 400px;
+    object-fit: cover;
+    box-shadow: var(--shadow);
+}
+
+
+/* Country information */
+
+.country-information {
+    min-width: 0;
+}
+
+.country-information h1 {
+    margin-bottom: 28px;
+    font-size: 30px;
+    font-weight: 800;
+}
+
+.country-information-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+}
+
+.country-information-column p {
+    margin-bottom: 8px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.country-information-column strong {
+    font-weight: 700;
+}
+
+
+/* Border countries */
+
+.border-countries-section {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+
+    margin-top: 64px;
+}
+
+.border-countries-section h2 {
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+    margin-top: 7px;
+}
+
+.border-countries-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.border-country-button {
+    min-width: 96px;
+    padding: 6px 16px;
+
+    border: none;
+    border-radius: 4px;
+
+    background-color: var(--element-background);
+    color: var(--text-color);
+    box-shadow: var(--shadow);
+
+    font-size: 13px;
+}
+
+.border-country-button:hover {
+    opacity: 0.7;
+}
+
+
+/* 11 Footer */
+
+
+.site-footer {
+    padding: 24px;
+    text-align: center;
+    color: var(--secondary-text);
+    font-size: 13px;
+}
+
+/* 12 Tablet Responsive  Design*/
+
+
+@media (max-width: 1100px) {
+
+    .countries-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 40px;
+    }
+
+    .country-details {
+        gap: 48px;
+    }
+
+    .country-flag {
+        height: 340px;
+    }
+
+}
+
+
+/* 13 Small Tablet Responsive Design */
+
+@media (max-width: 800px) {
+
+    .countries-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 32px;
+    }
+
+    .country-details {
+        grid-template-columns: 1fr;
+        gap: 40px;
+    }
+
+    .country-flag {
+        height: auto;
+        max-height: 400px;
+        aspect-ratio: 1.4 / 1;
+    }
+
+    .country-information-grid {
+        gap: 24px;
+    }
+
+    .border-countries-section {
+        margin-top: 40px;
+    }
+
+}
+
+
+/* 14 Mobile Responsive Design */
+
+
+@media (max-width: 600px) {
+
+    :root {
+        --header-height: 80px;
+    }
+
+    .header-container {
+        padding: 0 16px;
+    }
+
+    .site-logo {
+        font-size: 18px;
+    }
+
+    .theme-toggle {
+        font-size: 12px;
+        gap: 6px;
+    }
+
+    .theme-toggle span:first-child {
+        font-size: 17px;
+    }
+
+    .main-container {
+        padding: 24px 24px 56px;
+    }
+
+    /* Search and filter stack vertically */
+
+    .search-filter-section {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 40px;
+        margin-bottom: 32px;
+    }
+
+    .search-container {
+        width: 100%;
+        height: 48px;
+        padding: 0 24px;
+    }
+
+    .filter-container {
+        width: 200px;
+        height: 48px;
+    }
+
+    /* One country card per row */
+
+    .countries-grid {
+        grid-template-columns: 1fr;
+        gap: 40px;
+        padding: 0 10px;
+    }
+
+    .country-card img {
+        height: 200px;
+    }
+
+    .country-card-content {
+        padding: 24px 24px 32px;
+    }
+
+    /* Country details */
+
+    .country-main-container {
+        padding: 40px 28px 56px;
+    }
+
+    .back-navigation {
+        margin-bottom: 64px;
+    }
+
+    .back-button {
+        min-width: 104px;
+        padding: 8px 20px;
+    }
+
+    .country-details {
+        gap: 36px;
+    }
+
+    .country-flag {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1.4 / 1;
+        object-fit: cover;
+    }
+
+    .country-information h1 {
+        font-size: 24px;
+        margin-bottom: 20px;
+    }
+
+    .country-information-grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+
+    .country-information-column p {
+        margin-bottom: 10px;
+    }
+
+    .border-countries-section {
+        flex-direction: column;
+        gap: 16px;
+        margin-top: 32px;
+    }
+
+    .border-countries-section h2 {
+        margin-top: 0;
+    }
+
+    .border-countries-container {
+        gap: 10px;
+    }
+
+}
+/* 15  Very Small Mobile Screens */
+
+
+@media (max-width: 360px) {
+
+    .site-logo {
+        font-size: 16px;
+    }
+
+    .theme-toggle {
+        font-size: 11px;
+    }
+
+    .main-container {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .country-main-container {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+
 }
