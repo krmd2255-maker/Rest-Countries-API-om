@@ -122,4 +122,29 @@ function createCountryCard(country) {
 }
 
 
+//  Display All Country Cards
+
+function displayCountries(countries) {
+    countriesContainer.replaceChildren();
+
+    if (countries.length === 0) {
+        noResultsMessage.hidden = false;
+        return;
+    }
+
+    noResultsMessage.hidden = true;
+
+    const fragment = document.createDocumentFragment();
+
+    countries.forEach(country => {
+        const countryCard = createCountryCard(country);
+        fragment.appendChild(countryCard);
+    });
+
+    countriesContainer.appendChild(fragment);
+}
+
+
+
+
 
