@@ -14,8 +14,36 @@ html {
 body {
     font-family: "Nunito Sans", Arial, sans-serif;
     font-size: 14px;
-    background-color: hsl(0, 0%, 98%);
-    color: hsl(200, 15%, 8%);
+    background-color: var(--page-background);
+    color: var(--text-color);
+       
     line-height: 1.6;
     transition: background-color 0.25s ease, color 0.25s ease;
 }
+
+button,
+input,
+select {
+    font: inherit;
+    
+} 
+
+button, 
+select {
+    cursor: pointer;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+[hidden] {
+    display: none !important;
+}
+
