@@ -53,6 +53,159 @@
 
  
     
+<!-- Main Content -->
+    <main class="country-main-container">
+
+        <!-- Back Navigation -->
+        <nav class="back-navigation" aria-label="Country navigation">
+
+            <a href="./index.html" class="back-button">
+                <span aria-hidden="true">←</span>
+                <span>Back</span>
+            </a>
+
+        </nav>
+
+
+        <!-- Loading Message -->
+        <p
+            id="country-loading"
+            class="status-message"
+            role="status"
+        >
+            Loading country information...
+        </p>
+
+
+        <!-- Error Message -->
+        <p
+            id="country-error"
+            class="status-message error-message"
+            role="alert"
+            hidden
+        >
+        </p>
+
+
+        <!-- Country Details -->
+        <section
+            id="country-details"
+            class="country-details"
+            aria-live="polite"
+            hidden
+        >
+
+            <!-- Country Flag -->
+            <div class="country-flag-container">
+
+                <img
+                    id="country-flag"
+                    class="country-flag"
+                    src=""
+                    alt=""
+                >
+
+            </div>
+
+
+            <!-- Country Information -->
+            <div class="country-information">
+
+                <h1 id="country-name">
+                </h1>
+
+
+                <div class="country-information-grid">
+
+                    <!-- First Information Column -->
+                    <div class="country-information-column">
+
+                        <p>
+                            <strong>Native Name:</strong>
+                            <span id="native-name"></span>
+                        </p>
+
+                        <p>
+                            <strong>Population:</strong>
+                            <span id="population"></span>
+                        </p>
+
+                        <p>
+                            <strong>Region:</strong>
+                            <span id="region"></span>
+                        </p>
+
+                        <p>
+                            <strong>Sub Region:</strong>
+                            <span id="sub-region"></span>
+                        </p>
+
+                        <p>
+                            <strong>Capital:</strong>
+                            <span id="capital"></span>
+                        </p>
+
+                    </div>
+
+
+                    <!-- Second Information Column -->
+                    <div class="country-information-column">
+
+                        <p>
+                            <strong>Top Level Domain:</strong>
+                            <span id="top-level-domain"></span>
+                        </p>
+
+                        <p>
+                            <strong>Currencies:</strong>
+                            <span id="currencies"></span>
+                        </p>
+
+                        <p>
+                            <strong>Languages:</strong>
+                            <span id="languages"></span>
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Border Countries -->
+                <section
+                    class="border-countries-section"
+                    aria-label="Bordering countries"
+                >
+
+                    <h2>Border Countries:</h2>
+
+                    <div
+                        id="border-countries"
+                        class="border-countries-container"
+                    >
+                    </div>
+
+                </section>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer class="site-footer">
+
+        <p>
+            REST Countries Explorer
+        </p>
+
+    </footer>
+
+</body>
+
+</html>
 
     
 

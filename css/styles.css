@@ -1,0 +1,21 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+html {
+    scroll-behavior: smooth;
+
+}
+
+body {
+    font-family: "Nunito Sans", Arial, sans-serif;
+    font-size: 14px;
+    background-color: hsl(0, 0%, 98%);
+    color: hsl(200, 15%, 8%);
+    line-height: 1.6;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
