@@ -1,11 +1,9 @@
-# Frontend Mentor - REST Countries API with color theme switcher
-
-![Design preview for the REST Countries API with color theme switcher coding challenge](./design/desktop-preview.jpg)
+#  REST Countries API with color theme switcher
 
 ## Welcome! 👋
 
 
-# Rest Countries API
+## Rest Countries API
 A responsive web application that retrieves country information from the REST Countries API and displays it dynamically. Users can search for countries, filter by region, view detailed country information, and navigate between neighboring countries.
 
 ## Project Overview
