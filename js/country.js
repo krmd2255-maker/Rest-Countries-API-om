@@ -174,3 +174,117 @@ function displayBorderCountries(country, allCountries) {
         borderCountries.textContent = "Border information unavailable";
     }
 }
+
+
+
+
+// 9 -  Display Country Details -----
+
+
+function displayCountryDetails(country, allCountries) {
+
+    // Country flag.
+    const flagUrl = country.flag?.url_svg || country.flag?.url_png;
+
+    if (flagUrl) {
+
+        countryFlag.src = flagUrl;
+        countryFlag.alt = `${country.names?.common || "Country"} flag`;
+        countryFlag.hidden = false;
+
+    } else {
+
+        countryFlag.removeAttribute("src");
+        countryFlag.alt = "";
+        countryFlag.hidden = true;
+    }
+
+    // Country name.
+    countryName.textContent = country.names?.common || "Unknown country";
+
+    // Country information.
+    nativeName.textContent = getNativeName(country);
+
+    population.textContent = formatPopulation(country.population);
+
+    region.textContent = country.region || "Not available";
+
+    subRegion.textContent = country.subregion || "Not available";
+
+    capital.textContent = getCapital(country);
+
+    topLevelDomain.textContent = getTopLevelDomain(country);
+
+    currencies.textContent = getCurrencies(country);
+
+    languages.textContent = getLanguages(country);
+
+    // Border countries.
+    displayBorderCountries(country, allCountries);
+
+    // Show the completed country details section.
+    countryDetails.hidden = false;
+}
+
+
+// 10 --- PAGE  Initialize The Country Detail Page ---
+
+
+async function initializeCountryPage() {
+
+    try {
+
+        loadingMessage.hidden = false;
+        errorMessage.hidden = true;
+        countryDetails.hidden = true;
+
+        // Read the country code from the page URL.
+        const urlParameters = new URLSearchParams(window.location.search);
+
+        const countryCode = urlParameters.get("code");
+
+        // Check whether a country code was supplied.
+        if (!countryCode) {
+            throw new Error("No country code was provided in the URL.");
+        }
+
+        // Retrieve country data from the API.
+        const allCountries = await getCountries();
+
+        // Find the selected country using its two-letter code.
+        const selectedCountry = allCountries.find(country =>
+            country.codes?.alpha_2?.toUpperCase() === countryCode.toUpperCase()
+        );
+
+        // Check whether the country exists.
+        if (!selectedCountry) {
+            throw new Error(`Country not found: ${countryCode}`);
+        }
+
+        // Display the selected country's information.
+        displayCountryDetails(selectedCountry, allCountries);
+
+        console.log(
+            `Successfully displayed ${selectedCountry.names.common}.`
+        );
+
+    } catch (error) {
+
+        console.error("Country details error:", error);
+
+        errorMessage.textContent =
+            "Unable to load this country's information. Please try again.";
+
+        errorMessage.hidden = false;
+
+    } finally {
+
+        loadingMessage.hidden = true;
+    }
+}
+
+
+// Start the Country Detail Page
+
+initializeCountryPage();
+
