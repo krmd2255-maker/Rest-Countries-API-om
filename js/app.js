@@ -35,13 +35,20 @@ function getCountryName(country) {
 /**
  * Get the two-letter country code.
  */
+
+
+
 function getCountryCode(country) {
     return (
+        country.alpha2Code ||
         country.codes?.alpha_2 ||
         country.cca2 ||
         ""
     );
 }
+
+
+
 
 /**
  * Get the country flag URL.
