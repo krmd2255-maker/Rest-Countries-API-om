@@ -1,19 +1,19 @@
 
 
-// This file contains utility functions related to country data.
-// For example, functions to get the capital of a country, format population numbers, etc.
+import { getCountries } from "./api.js";
+import { initializeTheme } from "./theme.js";
 
+// =========================================
+// 1. HTML ELEMENTS
+// =========================================
 
-// 1 Get HTML Elements
-
-const loadingMessage = document.getElementById("country-loading");
-const errorMessage = document.getElementById("country-error");
+const countryStatus = document.getElementById("country-status");
 const countryDetails = document.getElementById("country-details");
 
 const countryFlag = document.getElementById("country-flag");
 const countryName = document.getElementById("country-name");
 
-const nativeName = document.getElementById("country-native-name");
+const nativeName = document.getElementById("native-name");
 const population = document.getElementById("population");
 const region = document.getElementById("region");
 const subRegion = document.getElementById("sub-region");
@@ -21,270 +21,350 @@ const capital = document.getElementById("capital");
 
 const topLevelDomain = document.getElementById("top-level-domain");
 const currencies = document.getElementById("currencies");
-
 const languages = document.getElementById("languages");
+
 const borderCountries = document.getElementById("border-countries");
 
+// =========================================
+// 2. GET COUNTRY CODE FROM URL
+// =========================================
 
+const urlParameters = new URLSearchParams(window.location.search);
 
-// 2 Format Population
+const countryCode = urlParameters.get("code");
+
+// =========================================
+// 3. HELPER FUNCTIONS
+// =========================================
+
+function getCountryName(country) {
+    return (
+        country.names?.common ||
+        country.name?.common ||
+        country.name ||
+        "Unknown Country"
+    );
+}
+
+function getCountryCode(country) {
+    return (
+        country.codes?.alpha_2 ||
+        country.cca2 ||
+        ""
+    );
+}
+
+function getFlagUrl(country) {
+    return (
+        country.flag?.url_svg ||
+        country.flag?.url_png ||
+        country.flags?.svg ||
+        country.flags?.png ||
+        ""
+    );
+}
 
 function formatPopulation(value) {
-
-    if(value === null || value === undefined) {
-        return "Not available";
+    if (value === undefined || value === null) {
+        return "N/A";
     }
 
-      return new Intl.NumberFormat("en-US").format(value);
-
+    return Number(value).toLocaleString();
 }
-      
-
-
-
-// --- 3 Get Native Name ---- 
-
-
-function getNativeName(country) {
-
-    const nativeNames = country.names?.native;
-
-    if (!nativeNames || typeof nativeNames !== "object") {
-        return "Not available";
-    }
-
-    // Get the first available native name.
-    const firstNativeName = Object.values(nativeNames)[0];
-
-    return firstNativeName?.common || "Not available";
-}
-
-// ----4 Get Capital City
 
 function getCapital(country) {
+    const value = country.capitals || country.capital;
 
-    if (!Array.isArray(country.capitals) || country.capitals.length === 0) {
-        return "Not available";
+    if (!value) {
+        return "N/A";
     }
 
-    return country.capitals
-        .map(item => item.name)
-        .filter(Boolean)
-        .join(", ") || "Not available";
+    if (Array.isArray(value)) {
+        return value
+            .map(item => typeof item === "string" ? item : item.name)
+            .filter(Boolean)
+            .join(", ") || "N/A";
+    }
+
+    return typeof value === "string"
+        ? value
+        : value.name || "N/A";
 }
 
+/**
+ * Get a native country name.
+ */
+function getNativeName(country) {
+    const nativeNames = country.names?.native;
 
-// --- 5  GET CURRENCIES  ------
+    if (!nativeNames) {
+        return country.name?.nativeName
+            ? Object.values(country.name.nativeName)
+                .map(item => item.common)
+                .filter(Boolean)
+                .join(", ")
+            : "N/A";
+    }
 
+    if (Array.isArray(nativeNames)) {
+        return nativeNames
+            .map(item => item.common || item.name)
+            .filter(Boolean)
+            .join(", ") || "N/A";
+    }
 
+    if (typeof nativeNames === "object") {
+        return Object.values(nativeNames)
+            .map(item => {
+                if (typeof item === "string") {
+                    return item;
+                }
+
+                return item.common || item.name || "";
+            })
+            .filter(Boolean)
+            .join(", ") || "N/A";
+    }
+
+    return String(nativeNames);
+}
+
+/**
+ * Convert currencies into readable text.
+ */
 function getCurrencies(country) {
+    const value = country.currencies;
 
-    if (!Array.isArray(country.currencies) || country.currencies.length === 0) {
-        return "Not available";
+    if (!value) {
+        return "N/A";
     }
 
-    return country.currencies
-        .map(currency => {
+    if (Array.isArray(value)) {
+        return value
+            .map(item => {
+                if (typeof item === "string") {
+                    return item;
+                }
 
-            const name = currency.name || "Unknown currency";
-            const symbol = currency.symbol ? ` (${currency.symbol})` : "";
+                return item.name || item.code || "";
+            })
+            .filter(Boolean)
+            .join(", ") || "N/A";
+    }
 
-            return `${name}${symbol}`;
+    if (typeof value === "object") {
+        return Object.values(value)
+            .map(item => {
+                if (typeof item === "string") {
+                    return item;
+                }
 
-        })
-        .join(", ");
+                return item.name || item.code || "";
+            })
+            .filter(Boolean)
+            .join(", ") || "N/A";
+    }
+
+    return String(value);
 }
 
-
-
-// -----  6   Get Languages -----
-
-
+/**
+ * Convert languages into readable text.
+ */
 function getLanguages(country) {
+    const value = country.languages;
 
-    if (!Array.isArray(country.languages) || country.languages.length === 0) {
-        return "Not available";
+    if (!value) {
+        return "N/A";
     }
 
-    return country.languages
-        .map(language => language.name)
-        .filter(Boolean)
-        .join(", ") || "Not available";
+    if (Array.isArray(value)) {
+        return value
+            .map(item => typeof item === "string" ? item : item.name)
+            .filter(Boolean)
+            .join(", ") || "N/A";
+    }
+
+    if (typeof value === "object") {
+        return Object.values(value)
+            .map(item => typeof item === "string" ? item : item.name)
+            .filter(Boolean)
+            .join(", ") || "N/A";
+    }
+
+    return String(value);
 }
 
+/**
+ * Get top-level domains.
+ */
+function getTopLevelDomains(country) {
+    const value = country.top_level_domains || country.tld;
 
-
-// ---- 7 Get Top-Level Domain ------
-
-function getTopLevelDomain(country) {
-
-    if (!Array.isArray(country.tlds) || country.tlds.length === 0) {
-        return "Not available";
+    if (!value) {
+        return "N/A";
     }
 
-    return country.tlds.join(", ");
+    if (Array.isArray(value)) {
+        return value
+            .map(item => typeof item === "string" ? item : item.name)
+            .filter(Boolean)
+            .join(", ") || "N/A";
+    }
+
+    return String(value);
 }
 
+/**
+ * Get the border-country codes.
+ */
+function getBorderCodes(country) {
+    const borders = country.borders || [];
 
-
-//
-// ----- 8 Display Border Countries  ----
-
-
-function displayBorderCountries(country, allCountries) {
-
-    // Clear any previous border-country links.
-    borderCountries.replaceChildren();
-
-    // Check whether the country has any land borders.
-    if (!Array.isArray(country.borders) || country.borders.length === 0) {
-
-        borderCountries.textContent = "No bordering countries";
-
-        return;
+    if (!Array.isArray(borders)) {
+        return [];
     }
 
-    // Find each bordering country using its three-letter code.
-    country.borders.forEach(borderCode => {
+    return borders
+        .map(border => {
+            if (typeof border === "string") {
+                return border;
+            }
 
-        const borderingCountry = allCountries.find(item =>
-            item.codes?.alpha_3 === borderCode
-        );
-
-        // Skip a border code if no matching country is found.
-        if (!borderingCountry) {
-            return;
-        }
-
-        // Create a link to the bordering country's details page.
-        const borderLink = document.createElement("a");
-
-        borderLink.className = "border-country-button";
-
-        borderLink.textContent = borderingCountry.names?.common || borderCode;
-
-        borderLink.href =
-            `./country.html?code=${encodeURIComponent(borderingCountry.codes.alpha_2)}`;
-
-        borderCountries.appendChild(borderLink);
-    });
-
-    // Handle the situation where none of the border codes matched.
-    if (borderCountries.children.length === 0) {
-        borderCountries.textContent = "Border information unavailable";
-    }
+            return border.alpha_2 || border.code || border.cca2 || "";
+        })
+        .filter(Boolean);
 }
 
+// =========================================
+// 4. DISPLAY COUNTRY INFORMATION
+// =========================================
 
+function displayCountry(country, countries) {
+    const name = getCountryName(country);
+    const flagUrl = getFlagUrl(country);
 
+    countryFlag.src = flagUrl;
+    countryFlag.alt = `Flag of ${name}`;
 
-// 9 -  Display Country Details -----
+    countryName.textContent = name;
 
-
-function displayCountryDetails(country, allCountries) {
-
-    // Country flag.
-    const flagUrl = country.flag?.url_svg || country.flag?.url_png;
-
-    if (flagUrl) {
-
-        countryFlag.src = flagUrl;
-        countryFlag.alt = `${country.names?.common || "Country"} flag`;
-        countryFlag.hidden = false;
-
-    } else {
-
-        countryFlag.removeAttribute("src");
-        countryFlag.alt = "";
-        countryFlag.hidden = true;
-    }
-
-    // Country name.
-    countryName.textContent = country.names?.common || "Unknown country";
-
-    // Country information.
     nativeName.textContent = getNativeName(country);
 
     population.textContent = formatPopulation(country.population);
 
-    region.textContent = country.region || "Not available";
+    region.textContent = country.region || "N/A";
 
-    subRegion.textContent = country.subregion || "Not available";
+    subRegion.textContent =
+        country.sub_region ||
+        country.subregion ||
+        country.subRegion ||
+        "N/A";
 
     capital.textContent = getCapital(country);
 
-    topLevelDomain.textContent = getTopLevelDomain(country);
+    topLevelDomain.textContent = getTopLevelDomains(country);
 
     currencies.textContent = getCurrencies(country);
 
     languages.textContent = getLanguages(country);
 
-    // Border countries.
-    displayBorderCountries(country, allCountries);
+    displayBorderCountries(country, countries);
 
-    // Show the completed country details section.
     countryDetails.hidden = false;
+    countryStatus.textContent = "";
 }
 
+// =========================================
+// 5. DISPLAY BORDER COUNTRIES
+// =========================================
 
-// 10 --- PAGE  Initialize The Country Detail Page ---
+function displayBorderCountries(country, countries) {
+    borderCountries.replaceChildren();
 
+    const borderCodes = getBorderCodes(country);
 
-async function initializeCountryPage() {
+    if (borderCodes.length === 0) {
+        const message = document.createElement("span");
 
+        message.className = "no-borders";
+        message.textContent = "No border countries";
+
+        borderCountries.appendChild(message);
+
+        return;
+    }
+
+    borderCodes.forEach(code => {
+        const neighboringCountry = countries.find(item => {
+            return getCountryCode(item).toUpperCase() === code.toUpperCase();
+        });
+
+        if (!neighboringCountry) {
+            return;
+        }
+
+        const link = document.createElement("a");
+
+        link.className = "border-country-link";
+
+        link.href = `country.html?code=${encodeURIComponent(
+            getCountryCode(neighboringCountry)
+        )}`;
+
+        link.textContent = getCountryName(neighboringCountry);
+
+        borderCountries.appendChild(link);
+    });
+
+    if (borderCountries.children.length === 0) {
+        const message = document.createElement("span");
+
+        message.className = "no-borders";
+        message.textContent = "Border country information unavailable";
+
+        borderCountries.appendChild(message);
+    }
+}
+
+// =========================================
+// 6. LOAD SELECTED COUNTRY
+// =========================================
+
+async function loadCountryDetails() {
     try {
-
-        loadingMessage.hidden = false;
-        errorMessage.hidden = true;
-        countryDetails.hidden = true;
-
-        // Read the country code from the page URL.
-        const urlParameters = new URLSearchParams(window.location.search);
-
-        const countryCode = urlParameters.get("code");
-
-        // Check whether a country code was supplied.
         if (!countryCode) {
             throw new Error("No country code was provided in the URL.");
         }
 
-        // Retrieve country data from the API.
-        const allCountries = await getCountries();
+        countryStatus.textContent = "Loading country details...";
 
-        // Find the selected country using its two-letter code.
-        const selectedCountry = allCountries.find(country =>
-            country.codes?.alpha_2?.toUpperCase() === countryCode.toUpperCase()
-        );
+        const countries = await getCountries();
 
-        // Check whether the country exists.
+        const selectedCountry = countries.find(country => {
+            return getCountryCode(country).toUpperCase() ===
+                countryCode.toUpperCase();
+        });
+
         if (!selectedCountry) {
-            throw new Error(`Country not found: ${countryCode}`);
+            throw new Error(`Country not found for code: ${countryCode}`);
         }
 
-        // Display the selected country's information.
-        displayCountryDetails(selectedCountry, allCountries);
-
-        console.log(
-            `Successfully displayed ${selectedCountry.names.common}.`
-        );
+        displayCountry(selectedCountry, countries);
 
     } catch (error) {
+        console.error("Unable to load country details:", error);
 
-        console.error("Country details error:", error);
+        countryStatus.textContent =
+            "Unable to load country details. Please check the country code and try again.";
 
-        errorMessage.textContent =
-            "Unable to load this country's information. Please try again.";
-
-        errorMessage.hidden = false;
-
-    } finally {
-
-        loadingMessage.hidden = true;
+        countryStatus.classList.add("error");
     }
 }
 
+// =========================================
+// 7. INITIALIZE COUNTRY PAGE
+// =========================================
 
-// Start the Country Detail Page
-
-initializeCountryPage();
-
+initializeTheme();
+loadCountryDetails();

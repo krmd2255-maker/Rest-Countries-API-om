@@ -2,236 +2,242 @@
 
 
 import { getCountries } from "./api.js";
+import { initializeTheme } from "./theme.js";
 
-// Get HTML Elements
+// =========================================
+// 1. HTML ELEMENTS
+// =========================================
+
 const countriesContainer = document.getElementById("countries-container");
-const loadingMessage = document.getElementById("loading-message");
-const errorMessage = document.getElementById("error-message");
-const noResultsMessage = document.getElementById("no-results-message");
+const searchInput = document.getElementById("country-search");
+const regionFilter = document.getElementById("region-filter");
+const statusMessage = document.getElementById("status-message");
 
-// Format Population
+// Store all countries retrieved from the API.
+let allCountries = [];
 
-function formatPopulation(population) {
-    if (population === null || population === undefined) {
-        return "Not available";
-    }
+// =========================================
+// 2. HELPER FUNCTIONS
+// =========================================
 
-
-  
-        return new Intl.NumberFormat("en-US").format(population);
+/**
+ * Get the common country name.
+ */
+function getCountryName(country) {
+    return (
+        country.names?.common ||
+        country.name?.common ||
+        country.name ||
+        "Unknown Country"
+    );
 }
- 
-// Get Capital City
 
+/**
+ * Get the two-letter country code.
+ */
+function getCountryCode(country) {
+    return (
+        country.codes?.alpha_2 ||
+        country.cca2 ||
+        ""
+    );
+}
 
+/**
+ * Get the country flag URL.
+ */
+function getFlagUrl(country) {
+    return (
+        country.flag?.url_svg ||
+        country.flag?.url_png ||
+        country.flags?.svg ||
+        country.flags?.png ||
+        ""
+    );
+}
 
+/**
+ * Get the capital city.
+ */
 function getCapital(country) {
-    if (!Array.isArray(country.capitals) || country.capitals.length === 0) {
-        return "Not available";
+    const capital = country.capitals || country.capital;
+
+    if (!capital) {
+        return "N/A";
     }
 
-    return country.capitals
-        .map(capital => capital.name)
-        .filter(Boolean)
-        .join(", ") || "Not available";
+    if (Array.isArray(capital)) {
+        return capital
+            .map(item => typeof item === "string" ? item : item.name)
+            .filter(Boolean)
+            .join(", ") || "N/A";
+    }
+
+    return typeof capital === "string"
+        ? capital
+        : capital.name || "N/A";
 }
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
-// Create Country Card
+/**
+ * Format population with commas.
+ */
+function formatPopulation(population) {
+    if (population === undefined || population === null) {
+        return "N/A";
+    }
+
+    return Number(population).toLocaleString();
+}
+
+// =========================================
+// 3. CREATE A COUNTRY CARD
+// =========================================
+
 function createCountryCard(country) {
-    const article = document.createElement("article");
-    article.className = "country-card";
+    const name = getCountryName(country);
+    const code = getCountryCode(country);
+    const flagUrl = getFlagUrl(country);
+
+    const card = document.createElement("article");
+    card.className = "country-card";
 
     const link = document.createElement("a");
     link.className = "country-card-link";
 
-    const countryCode = country.codes?.alpha_2;
+    link.href = `country.html?code=${encodeURIComponent(code)}`;
 
-    if (countryCode) {
-        link.href = `./country.html?code=${encodeURIComponent(countryCode)}`;
-    } else {
-        link.href = "./country.html";
-    }
+    const image = document.createElement("img");
 
-    const flagUrl = country.flag?.url_svg || country.flag?.url_png;
-
-    if (flagUrl) {
-        const flagImage = document.createElement("img");
-
-        flagImage.src = flagUrl;
-        flagImage.alt = `${country.names?.common || "Country"} flag`;
-        flagImage.loading = "lazy";
-
-        link.appendChild(flagImage);
-
-    } else {
-        const flagEmoji = document.createElement("div");
-
-        flagEmoji.className = "country-flag-emoji";
-        flagEmoji.textContent = country.flag?.emoji || "🏳";
-        flagEmoji.setAttribute("aria-hidden", "true");
-
-        link.appendChild(flagEmoji);
-    }
+    image.src = flagUrl;
+    image.alt = `Flag of ${name}`;
+    image.loading = "lazy";
 
     const content = document.createElement("div");
     content.className = "country-card-content";
 
     const heading = document.createElement("h2");
-    heading.textContent = country.names?.common || "Unknown country";
+    heading.textContent = name;
 
-    const populationParagraph = document.createElement("p");
+    const population = document.createElement("p");
+    population.innerHTML = "";
+    population.append("Population: ");
 
-    const populationLabel = document.createElement("strong");
-    populationLabel.textContent = "Population: ";
+    const populationValue = document.createElement("strong");
+    populationValue.textContent = formatPopulation(country.population);
 
-    populationParagraph.appendChild(populationLabel);
-    populationParagraph.append(
-        document.createTextNode(formatPopulation(country.population))
+    population.appendChild(populationValue);
+
+    const region = document.createElement("p");
+    region.append("Region: ");
+
+    const regionValue = document.createElement("strong");
+    regionValue.textContent = country.region || "N/A";
+
+    region.appendChild(regionValue);
+
+    const capital = document.createElement("p");
+    capital.append("Capital: ");
+
+    const capitalValue = document.createElement("strong");
+    capitalValue.textContent = getCapital(country);
+
+    capital.appendChild(capitalValue);
+
+    content.append(
+        heading,
+        population,
+        region,
+        capital
     );
 
-    const regionParagraph = document.createElement("p");
+    link.append(image, content);
+    card.appendChild(link);
 
-    const regionLabel = document.createElement("strong");
-    regionLabel.textContent = "Region: ";
-
-    regionParagraph.appendChild(regionLabel);
-    regionParagraph.append(
-        document.createTextNode(country.region || "Not available")
-    );
-
-    const capitalParagraph = document.createElement("p");
-
-    const capitalLabel = document.createElement("strong");
-    capitalLabel.textContent = "Capital: ";
-
-    capitalParagraph.appendChild(capitalLabel);
-    capitalParagraph.append(
-        document.createTextNode(getCapital(country))
-    );
-
-    content.appendChild(heading);
-    content.appendChild(populationParagraph);
-    content.appendChild(regionParagraph);
-    content.appendChild(capitalParagraph);
-
-    link.appendChild(content);
-    article.appendChild(link);
-
-    return article;
+    return card;
 }
 
-
-//  Display All Country Cards
+// =========================================
+// 4. DISPLAY COUNTRY CARDS
+// =========================================
 
 function displayCountries(countries) {
     countriesContainer.replaceChildren();
 
     if (countries.length === 0) {
-        noResultsMessage.hidden = false;
+        statusMessage.textContent = "No countries found.";
         return;
     }
 
-    noResultsMessage.hidden = true;
+    statusMessage.textContent = `Showing ${countries.length} countries.`;
 
     const fragment = document.createDocumentFragment();
 
     countries.forEach(country => {
-        const countryCard = createCountryCard(country);
-        fragment.appendChild(countryCard);
+        fragment.appendChild(createCountryCard(country));
     });
 
     countriesContainer.appendChild(fragment);
 }
 
-
-// -----
-//  Search and Filter Countries
-//----- 
-//  This function filters the list of countries based on the search input and selected region.
-
+// =========================================
+// 5. SEARCH AND REGION FILTERING
+// =========================================
 
 function filterCountries() {
-
-    // Get the text entered by the user.
-    const searchTerm = searchInput.value.trim().toLowerCase();
-
-    // Get the selected region.
+    const searchText = searchInput.value.trim().toLowerCase();
     const selectedRegion = regionFilter.value;
 
-    // Filter the complete country list.
     const filteredCountries = allCountries.filter(country => {
+        const countryName = getCountryName(country).toLowerCase();
 
-        // Get the country name.
-        const countryName = country.names?.common || "";
+        const matchesSearch = countryName.includes(searchText);
 
-        // Check whether the country name matches the search.
-        const matchesSearch = countryName
-            .toLowerCase()
-            .includes(searchTerm);
-
-        // Check whether the country belongs to the selected region.
         const matchesRegion =
-            selectedRegion === "all" ||
-            country.region === selectedRegion;
+            !selectedRegion || country.region === selectedRegion;
 
-        // Both conditions must be true.
         return matchesSearch && matchesRegion;
     });
 
-    // Display only the matching countries.
     displayCountries(filteredCountries);
-
-    console.log(
-        `Displayed ${filteredCountries.length} of ${allCountries.length} countries.`
-    );
 }
 
+// =========================================
+// 6. LOAD COUNTRIES
+// =========================================
 
-
-// --------
-// Set up Search and Filter
-
-// -------
-
-// Search as the user types.
-searchInput.addEventListener("input", filterCountries);
-
-// Filter when the user selects a region.
-regionFilter.addEventListener("change", filterCountries);
-
-
-
-// Initialize The Application 
-
-async function initializeApp() {
+async function loadCountries() {
     try {
-        loadingMessage.hidden = false;
-        errorMessage.hidden = true;
-        noResultsMessage.hidden = true;
+        statusMessage.textContent = "Loading countries...";
 
-        const countries = await getCountries();
+        allCountries = await getCountries();
 
-        console.log(`Successfully loaded ${countries.length} countries.`);
+        if (!Array.isArray(allCountries) || allCountries.length === 0) {
+            throw new Error("No country records were returned.");
+        }
 
-        displayCountries(countries);
+        filterCountries();
 
     } catch (error) {
-        console.error("Application error:", error);
+        console.error("Unable to load countries:", error);
 
-        errorMessage.textContent =
-            "Unable to load country information. Please try again later.";
+        statusMessage.textContent =
+            "Unable to load countries. Please check your API key and connection.";
 
-        errorMessage.hidden = false;
-
-    } finally {
-        loadingMessage.hidden = true;
+        statusMessage.classList.add("error");
     }
 }
 
-// Start The Application
+// =========================================
+// 7. EVENT LISTENERS
+// =========================================
 
-initializeApp();
+searchInput.addEventListener("input", filterCountries);
 
+regionFilter.addEventListener("change", filterCountries);
 
+// =========================================
+// 8. INITIALIZE APPLICATION
+// =========================================
 
+initializeTheme();
+loadCountries();

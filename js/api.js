@@ -1,94 +1,110 @@
 
 
 
-// ------ REST Countries API ------
-
-// -------Retrieves all countries  from the API ------
-
-// 1 - API Configuration
-
 const API_URL = "https://api.restcountries.com/countries/v5";
 
-// Enter API key here
-
+// Replace this placeholder with your own REST Countries API key.
 const API_KEY = "rc_live_ebf01470965846429cd12d5cc5228fe1";
 
-const LIMIT = 100; // Number of countries to retrieve per request
+const PAGE_SIZE = 100;
 
+/**
+ * Retrieve one page of countries from the API.
+ */
+async function fetchCountryPage(offset) {
+    const url = new URL(API_URL);
 
-// 2. Retrieve all countries
+    url.searchParams.set("limit", PAGE_SIZE);
+    url.searchParams.set("offset", offset);
 
-export async function getCountries() {
+    const response = await fetch(url, {
+        method: "GET",
+        headers: {
+            "Authorization": `Bearer ${API_KEY}`,
+            "Accept": "application/json"
+        }
+    });
 
+    if (!response.ok) {
+        throw new Error(
+            `API request failed: ${response.status} ${response.statusText}`
+        );
+    }
+
+    const result = await response.json();
+
+    if (!result.data || !Array.isArray(result.data.objects)) {
+        throw new Error("The API returned an unexpected response structure.");
+    }
+
+    return {
+        countries: result.data.objects,
+        metadata: result.data.meta
+    };
+}
+
+/**
+ * Retrieve all countries using pagination.
+ */
+async function fetchAllCountries() {
     const allCountries = [];
 
     let offset = 0;
-
     let hasMore = true;
 
     while (hasMore) {
+        const page = await fetchCountryPage(offset);
 
-        // Build the API request URL.
-        const url = `${API_URL}?limit=${LIMIT}&offset=${offset}`;
+        allCountries.push(...page.countries);
 
-        // Send the request.
-        const response = await fetch(url, {
-            method: "GET",
-            headers: {
-                Authorization: `Bearer ${API_KEY}`
-            }
-        });
+        hasMore = Boolean(page.metadata?.more);
 
-        // Check for HTTP errors.
-        if (!response.ok) {
-            throw new Error(
-                `API request failed: ${response.status}`
-            );
-        }
-
-
-    // Convert the response to JSON.
-
-        const result = await response.json();
-
-        // Check for API errors.
-        if (result.errors && result.errors.length > 0) {
-            throw new Error(
-                result.errors.map(error => error.message).join("; ")
-            );
-        }
-
-
-        // Extract country records and pagination information.
-        const countries = result.data?.objects;
-        const metadata = result.data?.meta;
-
-        if (!Array.isArray(countries) || !metadata) {
-            throw new Error("Invalid API response.");
-        }
-
-        // Add the current batch to our collection.
-        allCountries.push(...countries);
-
-        console.log(
-            `Retrieved ${allCountries.length} of ${metadata.total} countries.`
-        );
-
-        // Check whether additional records exist.
-        hasMore = metadata.more;
-
-        // Prepare the next request.
-        offset += countries.length;
-
-        // Prevent an endless loop.
-        if (hasMore && countries.length === 0) {
-            throw new Error("API returned an empty page.");
-        }
+        offset += PAGE_SIZE;
     }
 
-        console.log( 
-        `Successfully retrieved ${allCountries.length} countries.`
-    );
-
     return allCountries;
+}
+
+/**
+ * Load the local JSON file if the API is unavailable.
+ *
+ * This fallback expects data.json to be in the project root.
+ */
+async function fetchLocalCountries() {
+    const response = await fetch("../data.json");
+
+    if (!response.ok) {
+        throw new Error("Could not load the local country data.");
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data)) {
+        throw new Error("The local country data is not an array.");
+    }
+
+    return data;
+}
+
+/**
+ * Public function used by app.js and country.js.
+ */
+export async function getCountries() {
+    try {
+        return await fetchAllCountries();
+    } catch (apiError) {
+        console.error("REST Countries API error:", apiError);
+
+        try {
+            console.warn("Trying the local country data file...");
+
+            return await fetchLocalCountries();
+        } catch (localError) {
+            console.error("Local country data error:", localError);
+
+            throw new Error(
+                "Unable to load country information. Please check your connection and API key."
+            );
+        }
+    }
 }
